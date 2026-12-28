@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  Mobile game with its own backend. Still in design: engine and language are undecided.
+  Game rules are pure functions, separate from the engine, UI, network and storage.
+  Time and randomness are passed in as inputs, so every rule can be replayed and tested.
+  Rewards, currency and purchases are decided by the backend, never by the client.
+
+rules:
+  proposal:
+    - Cover one small slice a player can notice. Always state what is out of scope.
+    - List open design questions. Do not answer them with assumptions.
+  specs:
+    - Give every scenario a unique name. A test will use the same name.
+    - Write exact inputs and outcomes. Avoid words such as "quickly", "properly" or "fun".
+    - Cover the normal case, the boundary, a repeated action and invalid input for each requirement where they apply.
+    - Leave out anything only a person can judge, such as feel or fun. List it in the proposal under "Playtest questions".
+  design:
+    - Compare at least two options, including the simplest one. Say what each makes worse.
+  tasks:
+    - Write a test for each scenario, using the scenario name in the test name.
