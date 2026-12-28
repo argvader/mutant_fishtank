@@ -367,7 +367,8 @@ fn update_report(
         return;
     }
     *finished = true;
-    let result = if measured.passes() { "PASS" } else { "FAIL" };
+    let smooth = measured.frames().is_some_and(|frames| frames.is_smooth());
+    let result = if smooth { "SMOOTH" } else { "NOT SMOOTH" };
     info!("phone test finished: {result}: {report}");
     text.0 = format!("Finished: {result}\n{report}");
 }

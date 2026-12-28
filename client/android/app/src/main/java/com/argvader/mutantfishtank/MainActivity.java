@@ -9,7 +9,7 @@ import android.view.WindowManager;
 
 public class MainActivity extends NativeActivity {
     /** Start options for the phone test, passed on to the app as environment variables. */
-    private static final String[] OPTIONS = {"mode", "threads", "graphics"};
+    private static final String[] OPTIONS = {"mode", "graphics"};
     private static final float DEFAULT_FPS = 60f;
 
     static {
@@ -24,6 +24,8 @@ public class MainActivity extends NativeActivity {
         super.onCreate(savedInstanceState);
         WindowManager.LayoutParams window = getWindow().getAttributes();
         window.preferredRefreshRate = getIntent().getFloatExtra("fps", DEFAULT_FPS);
+        window.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         getWindow().setAttributes(window);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }

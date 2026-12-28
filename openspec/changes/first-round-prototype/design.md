@@ -59,7 +59,9 @@ What shapes the approach:
 | Godot 4.8 with Rust rules | Mature phone export and a full editor | The Rust binding calls its phone support experimental; two languages |
 | Godot 4.8 with GDScript only (simplest) | Fewest moving parts for this offline slice | Rules would be rewritten for a Rust server, or kept in two languages |
 
-- **Chosen:** Bevy, if it passes the phone test in the proposal. It is the owner's preference and shares the rules directly.
+- **Chosen:** Bevy. It is the owner's preference and shares the rules directly.
+- **Decided by the owner on 28 December 2026** after the first phone test on the S25 (`phone-test.md`): smooth at 60 and 120 frames per second, all launches and returns worked, and no patched code was needed. CPU and GPU work missed the original 8 ms limits as measured, so the owner changed them to count work at the chip's full speed: 6.0 ms and 2.0 ms.
+- **Still provisional:** an empty Bevy app already takes 3.6 of those 6.0 ms, so a slower phone could be tight. Test a mid-range Android phone as early as possible, ideally after task 9.1.
 - **If Bevy fails:** run the same small test with Godot and the Rust rules. If the Rust binding also fails on the phone, stop and ask the owner before moving the rules to GDScript.
 - **Makes worse:** a failed test costs the time spent on it. The rules are not lost.
 - **Would change this decision:** failing on the S25 now, or later on a mid-range Android phone or an iPhone.
@@ -215,7 +217,7 @@ The limits are in the proposal, under "Phone test for Bevy". The test runs twice
 1. **Before the client is built:** a small Bevy scene with six moving creatures, the wreck, rocks and plants, one light with shadows, a see-through shimmer and both thumb controls. It decides whether to continue with Bevy.
 2. **On the finished slice:** the same limits in real rounds.
 
-Both runs use a release build on battery power, for 9 minutes without a break. That equals three rounds and shows whether the phone slows down as it heats up. The app records frame times itself. CPU work is the time Android counts for the whole app on all threads, which is stricter than timing one thread. GPU work comes from Bevy's own measurements. Until someone touches the screen, a bot plays for the player, so the camera follows real fights.
+Both runs use a release build on battery power, for 9 minutes without a break. That equals three rounds and shows whether the phone slows down as it heats up. The app records frame times itself. CPU work is the time Android counts for the whole app on all threads, which is stricter than timing one thread. GPU work comes from the phone's own counters, because Bevy reported less GPU work when there was more (see `phone-test.md`). Until someone touches the screen, a bot plays for the player, so the camera follows real fights.
 
 The open Bevy reports suggest what to try before calling a failure: anti-aliasing off, running on one thread, audio off, and simpler graphics limits. Record which settings were needed. If it passes only with patched copies of Bevy or its libraries, stop and ask the owner, because those patches become ongoing work.
 
@@ -224,7 +226,7 @@ The open Bevy reports suggest what to try before calling a failure: anti-aliasin
 1. Set up the tools and get an empty Bevy app onto the S25.
 2. Run the first phone test and record the engine decision.
 3. Build the rules with their tests. This does not depend on step 2 and can start at the same time.
-4. Build the client on the chosen engine.
+4. Build the client on Bevy, and test a mid-range Android phone as soon as one is available.
 5. Run the second phone test, then playtest.
 
 ## Risks / Trade-offs
@@ -234,6 +236,7 @@ The open Bevy reports suggest what to try before calling a failure: anti-aliasin
 - **[GPU time is hard to measure on Android]** -> Prove the measuring method on the empty app first. If GPU time cannot be read, stop and agree on another limit.
 - **[The small scene passes but the finished slice fails]** -> Run the test again on the finished slice. The rules can move to Godot unchanged.
 - **[Android's newer app base crashes above 8 touches in Bevy ([#16798](https://github.com/bevyengine/bevy/issues/16798))]** -> Use the older `NativeActivity`, which does not have this bug.
+- **[Bevy's default drawing method hides see-through objects on the Adreno 830, and others report it can hang the GPU ([#26405](https://github.com/bevyengine/bevy/pull/26405), [#26691](https://github.com/bevyengine/bevy/issues/26691))]** -> Turn off indirect drawing with Bevy's own settings. Keep it off until both are fixed and tested on the phone.
 - **[Bevy changes often between versions]** -> Pin version 0.20.1 for the whole slice.
 - **[The project is on a Windows drive used from WSL]** -> Builds there can be slow, and the phone may not be visible over USB. Put build output on the Linux drive, and connect to the phone over Wi-Fi or from Windows.
 - **[Rust, Godot and Android tools were not found in WSL]** -> Setting them up is the first task.

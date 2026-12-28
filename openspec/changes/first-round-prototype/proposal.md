@@ -113,7 +113,7 @@ The numbers are starting values to tune after playtests.
 The test device is a Samsung Galaxy S25. It is a flagship, so the bar is set to leave room for slower phones.
 
 - With the game capped at 60 frames per second, three rounds in a row average 60, with 99% of frames under 20 ms.
-- CPU and GPU work each average 8 ms or less per frame.
+- CPU and GPU work each average 8 ms or less per frame, counted at the chip's full speed. Phones slow their chips to save power, which makes the same work look longer.
 - 10 out of 10 launches draw the scene correctly.
 - 10 out of 10 returns from the background continue working.
 - Missing any of these means trying Godot for the client.

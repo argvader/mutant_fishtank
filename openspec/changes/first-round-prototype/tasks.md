@@ -11,15 +11,15 @@ Groups 3 to 8 do not depend on group 2 and can start as soon as 1.3 is done. Gro
 - [x] 1.1 Install Rust, the Android SDK and NDK, and `adb`. Write the exact steps in `README.md`. Verify that `rustc --version`, `cargo --version` and `adb version` all work by following only the README.
 - [x] 1.2 Create the `rules/`, `client/` and `tests/` packages, with Bevy pinned to 0.20.1 in `client/` only, and ignore build output and `runs/` in git. Verify that the workspace builds and that the dependency list of `rules/` contains no Bevy package.
 - [x] 1.3 Add `check.sh`, which `loop.sh` calls: formatting, lint, tests, then `check-scenarios.sh`. Until task 10.1 it lists scenarios without a test but does not fail because of them. Verify that it passes on the empty workspace, and fails when a failing test is added temporarily. Do this task outside `loop.sh`, which does not allow changes to `check.sh`.
-- [ ] 1.4 **(owner)** Turn on developer mode on the Galaxy S25 and connect it. Install a release build of an empty Bevy app. Verify that it opens on the phone and shows a colored screen, and add the steps to `README.md`.
-- [ ] 1.5 **(owner)** Prove how CPU and GPU time per frame are measured on the S25 using the empty app. Verify that both numbers rise when extra work is added. If GPU time cannot be read, stop and agree on another limit.
+- [x] 1.4 **(owner)** Turn on developer mode on the Galaxy S25 and connect it. Install a release build of an empty Bevy app. Verify that it opens on the phone and shows a colored screen, and add the steps to `README.md`.
+- [x] 1.5 **(owner)** Prove how CPU and GPU time per frame are measured on the S25 using the empty app. Verify that both numbers rise when extra work is added. If GPU time cannot be read, stop and agree on another limit.
 
 ## 2. First phone test
 
 - [x] 2.1 Add recording of frame times to the client, with a summary of the average frame rate and the share of frames under 20 ms. Verify with tests on known lists of frame times, including an empty list and a frame of exactly 20 ms.
 - [x] 2.2 Build the test scene from the design: six moving creatures, the wreck, 4 rocks, 6 plants, one light with shadows, a see-through shimmer and both thumb controls. Verify that it runs on the development computer.
-- [ ] 2.3 **(owner)** Run the scene on the S25 on battery for 9 minutes at 60 frames per second, then do 10 launches and 10 returns from the background. Run it once more at 120 for information. Verify by saving every result and the settings used in `phone-test.md` in this change's folder.
-- [ ] 2.4 **(owner)** Compare the results with the limits in the proposal and record the engine decision in `design.md`. If Bevy fails or needs patched code, stop here and revise the design and group 9 before building the client. Verify that `design.md` names the chosen engine and the reason.
+- [x] 2.3 **(owner)** Run the scene on the S25 on battery for 9 minutes at 60 frames per second, then do 10 launches and 10 returns from the background. Run it once more at 120 for information. Verify by saving every result and the settings used in `phone-test.md` in this change's folder.
+- [x] 2.4 **(owner)** Compare the results with the limits in the proposal and record the engine decision in `design.md`. If Bevy fails or needs patched code, stop here and revise the design and group 9 before building the client. Verify that `design.md` names the chosen engine and the reason.
 
 ## 3. Rules: round, tank and movement
 
@@ -79,5 +79,5 @@ Written for Bevy. Revise this group first if 2.4 chooses another engine.
 
 ## Workflow follow-up
 
-- Test Bevy on a mid-range Android phone and an iPhone before starting a second slice.
+- Test Bevy on a mid-range Android phone as early as possible, ideally after 9.1, and on an iPhone before starting a second slice.
 - Archive this change after the owner accepts the playtest results.
