@@ -70,7 +70,7 @@ What shapes the approach:
 - **Options compared:**
   - *Advance by the time since the last frame (simplest):* results depend on the frame rate, so replays fail.
   - *Fixed steps:* the rules always advance by the same amount, and the client draws positions between the last two steps.
-- **Chosen:** fixed steps, 60 per second. Every time in the specs is then a whole number of steps: 0.1 seconds is 6 and a round is 10,800. Bevy's own fixed rate must be set to 60, because its default of 64 does not divide evenly.
+- **Chosen:** fixed steps, 60 per second. Every time in the specs is then a whole number of steps: 0.1 seconds is 6 and a round is 10,800. The rules library turns frame times into steps itself, so this works the same in either engine. After a stall, at most 12 steps run, so the round continues instead of rushing ahead.
 - **Makes worse:** drawing between steps shows the game up to one step (about 17 ms) late.
 - **Would change this decision:** controls that feel late in playtests.
 
@@ -107,6 +107,7 @@ What shapes the approach:
   - *Give everything the full round and hide things where needed (simplest):* every new feature is another chance to leak a hidden octopus.
   - *One function returns what a given creature is allowed to know.* Bots, the marker and the screen use only that.
 - **Chosen:** one function. A future server can use the same function to choose what to send each player.
+- **How far a creature sees:** 8 body lengths to each side and 5 up and down the screen, which is about what the camera shows. Bots and players therefore see equally far.
 - **It includes:** the creature's own full state, visible creatures, shimmers within 3 body lengths, the tapped bite's target, and which small gap opening it saw an octopus enter.
 - **Makes worse:** the screen cannot take shortcuts, even for debugging. A debug view must be a separate, development-only option.
 - **Would change this decision:** nothing. It protects a core rule.
@@ -124,8 +125,9 @@ What shapes the approach:
 |---|---|---|
 | 1 | Bite a creature in reach, after a random 0.2 to 0.8 second reaction time | Same |
 | 2 | If Weakened, go to the small gap or the nearest cover | If Weakened, swim away from the nearest creature |
-| 3 | Hide beside cover and wait, up to a random limit | Charge a creature in line and in range |
-| 4 | Move to other cover | Chase the nearest creature, or guard a guessed end of the small gap |
+| 3 | Go after a Weakened creature within 4 body lengths | Go after a Weakened creature within 4 body lengths, then the nearest within 5, charging when lined up |
+| 4 | Hide beside cover and wait, up to a random limit | Guard a guessed end of the small gap for up to 10 seconds |
+| 5 | Move to other cover | Swim between spawn points |
 
 - **Makes worse:** bots become predictable after several rounds.
 - **Would change this decision:** playtesters beating bots by habit instead of by hunting.
@@ -213,7 +215,7 @@ The limits are in the proposal, under "Phone test for Bevy". The test runs twice
 1. **Before the client is built:** a small Bevy scene with six moving creatures, the wreck, rocks and plants, one light with shadows, a see-through shimmer and both thumb controls. It decides whether to continue with Bevy.
 2. **On the finished slice:** the same limits in real rounds.
 
-Both runs use a release build on battery power, for 9 minutes without a break. That equals three rounds and shows whether the phone slows down as it heats up. The app records frame times itself.
+Both runs use a release build on battery power, for 9 minutes without a break. That equals three rounds and shows whether the phone slows down as it heats up. The app records frame times itself. CPU work is the time Android counts for the whole app on all threads, which is stricter than timing one thread. GPU work comes from Bevy's own measurements. Until someone touches the screen, a bot plays for the player, so the camera follows real fights.
 
 The open Bevy reports suggest what to try before calling a failure: anti-aliasing off, running on one thread, audio off, and simpler graphics limits. Record which settings were needed. If it passes only with patched copies of Bevy or its libraries, stop and ask the owner, because those patches become ongoing work.
 
@@ -231,6 +233,7 @@ The open Bevy reports suggest what to try before calling a failure: anti-aliasin
 - **[The iPhone rendering bug affects this game]** -> It cannot be tested without a Mac. Run Bevy's official example on an iPhone before starting a second slice.
 - **[GPU time is hard to measure on Android]** -> Prove the measuring method on the empty app first. If GPU time cannot be read, stop and agree on another limit.
 - **[The small scene passes but the finished slice fails]** -> Run the test again on the finished slice. The rules can move to Godot unchanged.
+- **[Android's newer app base crashes above 8 touches in Bevy ([#16798](https://github.com/bevyengine/bevy/issues/16798))]** -> Use the older `NativeActivity`, which does not have this bug.
 - **[Bevy changes often between versions]** -> Pin version 0.20.1 for the whole slice.
 - **[The project is on a Windows drive used from WSL]** -> Builds there can be slow, and the phone may not be visible over USB. Put build output on the Linux drive, and connect to the phone over Wi-Fi or from Windows.
 - **[Rust, Godot and Android tools were not found in WSL]** -> Setting them up is the first task.

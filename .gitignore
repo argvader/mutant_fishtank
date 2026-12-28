@@ -1,0 +1,9 @@
+target/
+runs/
+
+# Android build output
+client/android/.gradle/
+client/android/build/
+client/android/app/build/
+client/android/app/src/main/jniLibs/
+client/android/local.properties

@@ -1,0 +1,32 @@
+[package]
+name = "scenarios"
+description = "One test file per spec. Each test names its scenario."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rules = { path = "../rules" }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "eating"
+path = "eating.rs"
+
+[[test]]
+name = "creature_traits"
+path = "creature_traits.rs"
+
+[[test]]
+name = "arena_passage"
+path = "arena_passage.rs"
+
+[[test]]
+name = "round_ranking"
+path = "round_ranking.rs"
+
+[[test]]
+name = "bot_opponents"
+path = "bot_opponents.rs"

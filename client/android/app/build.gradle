@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.argvader.mutantfishtank'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.argvader.mutantfishtank'
+        minSdk 31
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    buildTypes {
+        release {
+            // Signed for testing on your own phone only. A store release needs its own key.
+            signingConfig signingConfigs.debug
+        }
+    }
+}
