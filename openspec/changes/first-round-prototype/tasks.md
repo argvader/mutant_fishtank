@@ -64,12 +64,12 @@ Groups 3 to 8 do not depend on group 2 and can start as soon as 1.3 is done. Gro
 
 Written for Bevy. Revise this group first if 2.4 chooses another engine.
 
-- [ ] 9.1 Run the rules at 60 steps per second, draw positions between steps, and show the grey-box tank with the following camera. Verify that a round with six bots plays from start to end on the development computer.
+- [x] 9.1 Run the rules at 60 steps per second, draw positions between steps, and show the grey-box tank with the following camera. Verify that a round with six bots plays from start to end on the development computer.
 - [ ] 9.2 Add the thumb controls, including dragging to aim. Covers `Touch controls`. Verify both thumbs together on the S25.
-- [ ] 9.3 Add the creature choice screen. Verify the scenario `Round does not start without a creature`, and that Start opens a round with the picked creature.
-- [ ] 9.4 Show the time left, score, condition marks, target marker, shimmer and the player's own outline, using only what the player's creature knows. Covers `Round display`. Verify with a test that a hidden octopus 3.1 body lengths away creates nothing on screen.
+- [x] 9.3 Add the creature choice screen. Verify the scenario `Round does not start without a creature`, and that Start opens a round with the picked creature.
+- [x] 9.4 Show the time left, score, condition marks, target marker, shimmer and the player's own outline, using only what the player's creature knows. Covers `Round display`. Verify with a test that a hidden octopus 3.1 body lengths away creates nothing on screen.
 - [ ] 9.5 Pause when the app goes to the background and continue on return. Covers `Leaving the app pauses the round`. Verify on the S25 by leaving the app for 60 seconds.
-- [ ] 9.6 Add the results screen, with Play Again returning to the creature choice and the last creature already picked. Covers `Results and playing again`.
+- [x] 9.6 Add the results screen, with Play Again returning to the creature choice and the last creature already picked. Covers `Results and playing again`.
 
 ## 10. Whole slice
 
@@ -81,3 +81,23 @@ Written for Bevy. Revise this group first if 2.4 chooses another engine.
 
 - Test Bevy on a mid-range Android phone as early as possible, ideally after 9.1, and on an iPhone before starting a second slice.
 - Archive this change after the owner accepts the playtest results.
+
+## Resume here
+
+Saved 2027-01-01. The round is playable on a computer, and `./check.sh` passes. The game has not been run on the S25 yet.
+
+Next, in this order:
+
+1. Unlock the S25 and set its screen timeout to 10 minutes. Connect it using the README, then build and install again: the phone still has an older version that can draw a picked octopus as a shark.
+2. Finish 9.2 (needs the owner's thumbs), 9.5 and 10.2.
+3. Finish 10.1: compare each test with its scenario. `check-scenarios.sh` only looks for the name, so a comment containing it passes.
+4. Playtest (10.3). Watch the balance: in the one bot round watched on screen, sharks took the top three places and octopuses the bottom three.
+
+Proposed for `loop.sh`, not yet agreed or done. It has never been run:
+
+- Use it only for building against committed specs, throwaway experiments with a numeric limit, and measurements. Discovery, design choices and playtests stay with people.
+- Write and commit the tests in one run, then lock `tests/` and `env.sh` while a second run writes the code. Today the agent can change both.
+- Add a spending limit with `--max-cost`. The owner must choose the amount.
+- Save screenshots for a person to review after each pass.
+- Update `openspec/config.yaml`, which still says the engine and language are undecided.
+- Start with one small task from the next change, such as shark and octopus balance, after the playtest.

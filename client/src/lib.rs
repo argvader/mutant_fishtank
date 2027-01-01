@@ -1,36 +1,78 @@
-//! The phone client. It turns touches into actions and draws what the rules report.
+//! The phone client. It turns touches into actions and draws what the player's creature knows.
 
 pub mod controls;
 pub mod measure;
+pub mod overlay;
 pub mod phone_test;
+pub mod play;
+pub mod screens;
+pub mod tank_view;
 
+pub use bevy;
+
+use bevy::log::LogPlugin;
 use bevy::prelude::*;
 use bevy::render::RenderPlugin;
 use bevy::render::settings::{
     RenderCreation, WgpuFeatures, WgpuLimits, WgpuSettings, WgpuSettingsPriority,
 };
 use bevy::window::WindowMode;
-use phone_test::{Mode, PhoneTestPlugin};
+use bevy::winit::WinitPlugin;
 
 /// Starts the app. `bevy_main` adds the entry point Android needs.
+///
+/// `MainActivity` turns start options into environment variables: `FISHTANK_MODE` (`empty`,
+/// `load` or `alone`, see [`phone_test`]) and `FISHTANK_GRAPHICS` (`stock` or `simple`).
 #[bevy_main]
 pub fn main() {
-    app().run();
-}
-
-/// `MainActivity` turns start options into environment variables: `FISHTANK_MODE` (`empty`,
-/// `load` or `scene`) and `FISHTANK_GRAPHICS` (`stock` or `simple`).
-pub fn app() -> App {
-    let mode = match option("FISHTANK_MODE").as_str() {
-        "empty" => Mode::Empty,
-        "load" => Mode::Load,
-        _ => Mode::Scene,
-    };
     let graphics = match option("FISHTANK_GRAPHICS").as_str() {
         "stock" => WgpuSettings::default(),
         "simple" => simple_graphics(),
         _ => safe_graphics(),
     };
+    let mut app = App::new();
+    app.add_plugins(engine(graphics));
+    let mode = option("FISHTANK_MODE");
+    match mode.as_str() {
+        "empty" => phone_test::empty(&mut app),
+        "load" => phone_test::load(&mut app),
+        _ => add_game(&mut app),
+    }
+    if mode == "alone" {
+        phone_test::play_alone(&mut app);
+    }
+    if !mode.is_empty() {
+        app.add_plugins(phone_test::ReportPlugin);
+    }
+    app.run();
+}
+
+/// The whole game without a window or a graphics chip, so tests can run it.
+pub fn app_without_screen() -> App {
+    let nothing = WgpuSettings {
+        backends: None,
+        ..default()
+    };
+    let mut app = App::new();
+    app.add_plugins(
+        engine(nothing)
+            .disable::<WinitPlugin>()
+            .disable::<LogPlugin>(),
+    );
+    add_game(&mut app);
+    app
+}
+
+fn add_game(app: &mut App) {
+    app.add_plugins((
+        screens::ScreensPlugin,
+        play::PlayPlugin,
+        tank_view::TankViewPlugin,
+        overlay::OverlayPlugin,
+    ));
+}
+
+fn engine(graphics: WgpuSettings) -> bevy::app::PluginGroupBuilder {
     let window = Window {
         title: "Mutant Fishtank".to_string(),
         mode: if cfg!(target_os = "android") {
@@ -38,10 +80,11 @@ pub fn app() -> App {
         } else {
             WindowMode::Windowed
         },
-        resolution: (900, 415).into(),
+        // The Galaxy S25's screen, in logical pixels.
+        resolution: (780, 360).into(),
         ..default()
     };
-    let plugins = DefaultPlugins
+    DefaultPlugins
         .set(WindowPlugin {
             primary_window: Some(window),
             ..default()
@@ -49,10 +92,7 @@ pub fn app() -> App {
         .set(RenderPlugin {
             render_creation: RenderCreation::Automatic(Box::new(graphics)),
             ..default()
-        });
-    let mut app = App::new();
-    app.add_plugins((plugins, PhoneTestPlugin(mode)));
-    app
+        })
 }
 
 fn option(name: &str) -> String {

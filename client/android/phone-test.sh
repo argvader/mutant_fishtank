@@ -8,7 +8,7 @@
 #   ./phone-test.sh launches           start it 10 times, with a picture of each
 #   ./phone-test.sh returns            leave and return 10 times, with a picture of each
 #
-# Options: --es mode empty|load|scene, --ef fps 60|120, --es graphics stock|simple
+# Options: --es mode empty|load|alone, --ef fps 60|120, --es graphics stock|simple
 set -euo pipefail
 cd "$(dirname "$0")"
 source ../../env.sh
@@ -45,7 +45,7 @@ case "$command" in
     adb shell dumpsys battery | grep -E '^  (.* powered|level|temperature):' > "$results/$name.txt"
     echo "options: $*" >> "$results/$name.txt"
     adb shell dumpsys SurfaceFlinger --timestats -clear -enable > /dev/null
-    start "$@"
+    start --es mode alone "$@"
     ./sample-phone.sh 535 > "$results/$name.samples"
     sleep 8
     awake
@@ -60,7 +60,7 @@ case "$command" in
   launches)
     for try in $(seq 1 10); do
       adb shell am force-stop "$app"
-      start "$@"
+      start --es mode alone "$@"
       sleep 6
       picture "launch-$try"
       [ -n "$(process)" ] && echo "launch $try: running" || echo "launch $try: STOPPED"
@@ -69,7 +69,7 @@ case "$command" in
     ;;
   returns)
     adb shell am force-stop "$app"
-    start "$@"
+    start --es mode alone "$@"
     sleep 6
     first="$(process)"
     for try in $(seq 1 10); do

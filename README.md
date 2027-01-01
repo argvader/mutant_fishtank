@@ -1,6 +1,6 @@
 # Mutant Fishtank
 
-A free-for-all battle in a fishtank, for phones. The plan is in `openspec/changes/first-round-prototype/`.
+A free-for-all battle in a fishtank, for phones. The plan is in `openspec/changes/first-round-prototype/`. To continue the work, start with "Resume here" at the end of its `tasks.md`.
 
 - `rules/`: game rules, bots, and what each creature knows. No engine.
 - `client/`: the phone app. `client/android/` is the Android project.
@@ -42,7 +42,7 @@ Run `source env.sh` in every new terminal.
 ## Check and run
 
 - `./check.sh` runs every check. The first run compiles Bevy, which takes several minutes.
-- `cargo run -p client` opens the app on this computer.
+- `cargo run -p client` opens the game on this computer. The screens work with a mouse, but swimming and biting need a touch screen. To watch bots play a round, use `FISHTANK_MODE=alone cargo run -p client`. On Ubuntu this needs `sudo apt install libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers`.
 
 ## Put it on a phone
 
@@ -64,7 +64,7 @@ Run `source env.sh` in every new terminal.
 
    ```sh
    client/android/phone-test.sh install
-   client/android/phone-test.sh start --es mode empty
+   client/android/phone-test.sh start
    ```
 
 Run `client/android/phone-test.sh` without a command to see the other tests.
